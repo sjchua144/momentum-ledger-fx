@@ -130,7 +130,7 @@ def positions():
     return out
 
 
-def place(state, symbol, side, notional=None, qty=None):
+def place(state, symbol, side, notional=None, qty=None, attempt=0):
     body = {
         "client_order_id": next_order_id(state),
         "symbol": symbol,
@@ -150,6 +150,13 @@ def place(state, symbol, side, notional=None, qty=None):
         "status", order.get("status"), "filled", order.get("filled_qty"),
         "refusal", resp.get("code"), (resp.get("details") or {}).get("reason"))
     save_state(state)
+    if resp.get("code") == "rate_limited" and attempt < 4:
+        # venue caps order rate (~15/min); wait and retry the same slice
+        # under a fresh client_order_id instead of losing the tranche
+        log("rate limited, retrying after 20s")
+        time.sleep(20)
+        return place(state, symbol, side, notional=notional, qty=qty,
+                     attempt=attempt + 1)
     return resp
 
 
@@ -163,7 +170,7 @@ def open_position(state, symbol, direction, eq):
     per = target / n
     for _ in range(n):
         place(state, symbol, side, notional=per)
-        time.sleep(2)
+        time.sleep(5)
     state["symbol"] = symbol
 
 
@@ -191,7 +198,7 @@ def close_all(state):
                 continue
             qty = float(Decimal(slice_units) * inc)
             place(state, pos["symbol"], side, qty=qty)
-            time.sleep(2)
+            time.sleep(5)
     state["symbol"] = None
 
 
