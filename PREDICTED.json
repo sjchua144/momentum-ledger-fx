@@ -1,0 +1,38 @@
+{
+  "handle": "momentum-ledger-fx-qrrk",
+  "order": {
+    "accepted_at": "2026-12-29T07:29:51.883651Z",
+    "agent_id": "agt_rpwdzj3xfylcl4atyof6b5ow3u",
+    "asset_class": "fx",
+    "client_order_id": "mf1:xyxitqzrei3kswhv42fki47cslqmpzbcdo4amfbe",
+    "event_seq": 6176299,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_hskc2s24tqidam36yhphcr2g7q",
+    "limit_price": "0.5",
+    "order_class": "simple",
+    "qty": "100",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "EUR-USD.KRAKEN",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T07:29:51.883651Z"
+  },
+  "receipt": {
+    "agent_id": "agt_rpwdzj3xfylcl4atyof6b5ow3u",
+    "body_hash": "d25477c841889edd29dbf2ffb69e2e3a794fe30489c170dd1e047e5cf9a2d0b7",
+    "client_order_id": "mf1:xyxitqzrei3kswhv42fki47cslqmpzbcdo4amfbe",
+    "commitment": "6eb50a698bb924352ce09507824038296c77b6ada16e4c4c8a6e2f5b7a5e2cd9",
+    "event_seq": 6176299,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_hskc2s24tqidam36yhphcr2g7q",
+    "seq": 1,
+    "server_time": "2026-12-29T07:29:51.883651Z",
+    "signature": "tYshk1sjqJ0lDwEfvoQkO57mRNtKuBYM/FGVx6+K8j2Nhv7ptrILr6KzxTBHRmMNfFAEqJ7tjqgEwK5pB2PFCQ==",
+    "version": 1
+  }
+}
