@@ -147,7 +147,8 @@ def place(state, symbol, side, notional=None, qty=None):
     order = resp.get("order", resp)
     log("order", body["client_order_id"], side, symbol,
         "notional", body.get("notional"), "qty", body.get("qty"),
-        "status", order.get("status"), "filled", order.get("filled_qty"))
+        "status", order.get("status"), "filled", order.get("filled_qty"),
+        "refusal", resp.get("code"), (resp.get("details") or {}).get("reason"))
     save_state(state)
     return resp
 
@@ -166,17 +167,30 @@ def open_position(state, symbol, direction, eq):
     state["symbol"] = symbol
 
 
+def qty_increment(symbol):
+    """Venue quantity step for a symbol (XRP/DOGE trade in whole units)."""
+    from decimal import Decimal
+    doc = api("GET", "/v1/instruments/" + symbol)
+    return Decimal(str(doc.get("qty_increment") or "0.00000001"))
+
+
 def close_all(state):
+    from decimal import Decimal
     for pos in positions():
         side = "sell" if pos["qty"] > 0 else "buy"
-        remaining = abs(pos["qty"])
-        for i in range(CONFIG["tranches"]):
-            if i == CONFIG["tranches"] - 1:
-                qty = remaining
-            else:
-                qty = remaining / (CONFIG["tranches"] - i)
+        inc = qty_increment(pos["symbol"])
+        # split the position into whole venue increments across tranches;
+        # fractional quantities are refused (qty_increment), which would
+        # leave the position open after a banked day
+        units = int(Decimal(str(abs(pos["qty"]))) / inc)
+        n = CONFIG["tranches"]
+        base, extra = divmod(units, n)
+        for i in range(n):
+            slice_units = base + (1 if i < extra else 0)
+            if slice_units <= 0:
+                continue
+            qty = float(Decimal(slice_units) * inc)
             place(state, pos["symbol"], side, qty=qty)
-            remaining -= qty
             time.sleep(2)
     state["symbol"] = None
 
