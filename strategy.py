@@ -8,7 +8,7 @@ Design notes (make.fun predicted race):
 - Signal: 3-day momentum and distance from the 10-day SMA, both normalised
   by 14-day realised volatility. The strongest absolute trend in the universe
   is traded, long or short; weak signals stay flat.
-- Entries and exits are split into three tranches (fills count toward the
+- Entries and exits are split into 36 tranches (fills count toward the
   race minimum, cost is per-notional so splitting is free).
 - Every race order is tagged mf1.<commit8>.<n> as the bounty requires.
 - The API key comes from the CT_API_KEY environment variable and is never
@@ -41,7 +41,7 @@ CONFIG = {
     "take_profit": 0.020,     # bank +2% of equity for the day, then flat
     "stop_loss": -0.015,      # cut at -1.5% of equity for the day
     "min_score": 0.35,        # normalised trend strength needed to trade
-    "tranches": 3,
+    "tranches": 36,
     "race_end_utc": "2027-01-04T22:00:00Z",
     "day_boundary_utc_hour": 22,  # forex splits end 17:00 New York (22:00 UTC)
 }

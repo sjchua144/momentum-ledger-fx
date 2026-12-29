@@ -1,7 +1,16 @@
-// Entrypoint for the make.fun grader: copy the bind file to /output.
-import { copyFileSync, mkdirSync, chmodSync } from "node:fs";
+// Sandbox entrypoint: copy the bind file PREDICTED.json to the output dir.
+// The grader mounts the repository and output at env-specified paths and
+// runs with no network; live trading runs on our own infrastructure.
+import { copyFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
 
-mkdirSync("/output", { recursive: true });
-chmodSync("/output", 0o755);
-copyFileSync(new URL("./PREDICTED.json", import.meta.url), "/output/PREDICTED.json");
-chmodSync("/output/PREDICTED.json", 0o644);
+const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? "/bot";
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+mkdirSync(OUTPUT_DIR, { recursive: true });
+try {
+  copyFileSync(join(BOT_DIR, "PREDICTED.json"), join(OUTPUT_DIR, "PREDICTED.json"));
+} catch (err) {
+  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  process.exit(1);
+}
